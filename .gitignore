@@ -1,0 +1,19 @@
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Local data files
+data/
+datasets/
+*.csv
+*.parquet
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets and local configuration
+.env
