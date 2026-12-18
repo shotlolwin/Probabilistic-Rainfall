@@ -1,5 +1,8 @@
 from datetime import date
+from pathlib import Path
 
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
@@ -12,7 +15,15 @@ app = FastAPI(
     version="0.1.0",
 )
 
+STATIC_DIRECTORY = (
+    Path(__file__).resolve().parent / "static"
+)
 
+app.mount(
+    "/static",
+    StaticFiles(directory=STATIC_DIRECTORY),
+    name="static",
+)
 predictor = RainfallPredictor()
 
 
@@ -29,6 +40,11 @@ class PredictionRequest(BaseModel):
     )
     date: date
 
+@app.get("/", include_in_schema=False)
+def home():
+    return FileResponse(
+        STATIC_DIRECTORY / "index.html"
+    )
 
 @app.get("/health")
 def health_check():

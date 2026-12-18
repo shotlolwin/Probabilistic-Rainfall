@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>San Diego Rainfall Prediction</title>
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+    <link rel="stylesheet" href="/static/styles.css">
+    
+</head>
+<body>
+
+    <h1>San Diego Rainfall Prediction</h1>
+
+    <p>
+        Click a location on the map, choose a date, and compare the three models.
+    </p>
+
+    <div class="controls">
+        <label>
+            Latitude:
+            <input id="latitude" type="text" readonly>
+        </label>
+
+        <label>
+            Longitude:
+            <input id="longitude" type="text" readonly>
+        </label>
+
+        <label>
+            Date:
+            <input id="prediction-date" type="date">
+        </label>
+
+        <button id="predict-button">
+            Predict Rainfall
+        </button>
+    </div>
+
+    <div id="map"></div>
+
+    <div id="results">
+        <p>Click the map to select a location.</p>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const map = L.map("map").setView(
+            [32.7157, -117.1611],
+            9
+        );
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                attribution:
+                    "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
+
+        let selectedMarker = null;
+
+        const latitudeInput =
+            document.getElementById("latitude");
+
+        const longitudeInput =
+            document.getElementById("longitude");
+
+        const dateInput =
+            document.getElementById("prediction-date");
+
+        const resultsDiv =
+            document.getElementById("results");
+
+        const predictButton =
+            document.getElementById("predict-button");
+
+        const today = new Date()
+            .toISOString()
+            .split("T")[0];
+
+        dateInput.value = today;
+
+        map.on("click", function(event) {
+            const latitude = event.latlng.lat.toFixed(6);
+            const longitude = event.latlng.lng.toFixed(6);
+
+            latitudeInput.value = latitude;
+            longitudeInput.value = longitude;
+
+            if (selectedMarker !== null) {
+                map.removeLayer(selectedMarker);
+            }
+
+            selectedMarker = L.marker(
+                [event.latlng.lat, event.latlng.lng]
+            ).addTo(map);
+
+            selectedMarker.bindPopup(
+                `Selected location:<br>
+                 Latitude: ${latitude}<br>
+                 Longitude: ${longitude}`
+            ).openPopup();
+        });
+
+        predictButton.addEventListener(
+            "click",
+            async function() {
+                if (
+                    latitudeInput.value === ""
+                    || longitudeInput.value === ""
+                ) {
+                    resultsDiv.innerHTML =
+                        "<p class='error'>Please click a location on the map.</p>";
+                    return;
+                }
+
+                resultsDiv.innerHTML =
+                    "<p>Calculating predictions...</p>";
+
+                const requestBody = {
+                    latitude: Number(latitudeInput.value),
+                    longitude: Number(longitudeInput.value),
+                    date: dateInput.value
+                };
+
+                try {
+                    const response = await fetch(
+                        "/predict",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify(requestBody)
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.detail || "Prediction failed."
+                        );
+                    }
+
+                    displayResults(data);
+
+                } catch (error) {
+                    resultsDiv.innerHTML =
+                        `<p class="error">${error.message}</p>`;
+                }
+            }
+        );
+
+        function displayResults(data) {
+            let html = `
+                <h2>Prediction Results</h2>
+                <p>
+                    Nearest gauge:
+                    <strong>${data.nearest_site_id}</strong>
+                </p>
+                <p>
+                    Distance:
+                    <strong>
+                        ${data.nearest_gauge_distance_km.toFixed(2)} km
+                    </strong>
+                </p>
+            `;
+
+            for (
+                const [modelName, result]
+                of Object.entries(data.models)
+            ) {
+                const predictionClass =
+                    result.will_rain
+                    ? "rain"
+                    : "no-rain";
+
+                const predictionText =
+                    result.will_rain
+                    ? "RAIN"
+                    : "NO RAIN";
+
+                html += `
+                    <div class="model-result">
+                        <h3>${modelName}</h3>
+                        <p>
+                            Rain probability:
+                            <strong>
+                                ${(result.rain_probability * 100).toFixed(1)}%
+                            </strong>
+                        </p>
+                        <p>
+                            Threshold:
+                            ${(result.threshold * 100).toFixed(1)}%
+                        </p>
+                        <p class="${predictionClass}">
+                            Prediction: ${predictionText}
+                        </p>
+                    </div>
+                `;
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+    </script>
+
+</body>
+</html>
