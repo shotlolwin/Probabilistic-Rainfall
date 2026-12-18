@@ -53,7 +53,13 @@ def build_features(database_path: str, output_path: str) -> None:
             "daily_rain",
         ]
     )
+    # Use only the modern modeling period.
+    model_start_date = pd.Timestamp("1995-01-01")
 
+    data = data[
+        data["obs_date"] >= model_start_date
+    ].copy()
+    
     data = data.sort_values(
         ["site_id", "obs_date"]
     ).reset_index(drop=True)
