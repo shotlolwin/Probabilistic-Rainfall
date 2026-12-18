@@ -10,10 +10,10 @@ EARTH_RADIUS_KM = 6371.0
 NUMBER_OF_NEIGHBORS = 5
 
 NEIGHBOR_FEATURES = [
-    "rain_lag_1d",
-    "rain_sum_previous_7d",
-    "rainy_days_previous_7d",
     "historical_same_day_rain_probability",
+    "historical_same_day_rain_mean",
+    "historical_month_rain_probability",
+    "historical_month_rain_mean",
 ]
 
 
@@ -220,12 +220,13 @@ def add_spatial_features(input_path, output_path):
     )
 
     spatial_feature_columns = [
+        "neighbor_weight_sum",
         "available_neighbor_count",
         "closest_gauge_distance_km",
-        "nearby_rain_lag_1d",
-        "nearby_rain_sum_previous_7d",
-        "nearby_rainy_days_previous_7d",
         "nearby_historical_same_day_rain_probability",
+        "nearby_historical_same_day_rain_mean",
+        "nearby_historical_month_rain_probability",
+        "nearby_historical_month_rain_mean",
     ]
 
     data = data.dropna(

@@ -49,9 +49,9 @@ def main(validation_path):
     y_validation = validation_data["target_rainy_day"].astype(int)
 
     model_paths = {
-        "random_forest": Path("models/spatial/random_forest.joblib"),
-        "lightgbm": Path("models/spatial/lightgbm.joblib"),
-        "xgboost": Path("models/spatial/xgboost.joblib"),
+        "random_forest": Path("models/long_range_spatial/random_forest.joblib"),
+        "lightgbm": Path("models/long_range_spatial/lightgbm.joblib"),
+        "xgboost": Path("models/long_range_spatial/xgboost.joblib"),
     }
 
     all_results = []
@@ -89,7 +89,7 @@ def main(validation_path):
     results = pd.DataFrame(all_results)
 
     output_path = Path(
-        "data/processed/spatial_validation_threshold_results.csv"
+        "data/processed/long_range_spatial_validation_threshold_results.csv"
     )
 
     results.to_csv(output_path, index=False)
