@@ -1,0 +1,14 @@
+.venv/
+.git/
+.env
+__pycache__/
+*.pyc
+
+data/
+models/*
+!models/
+!models/deployment/
+!models/deployment/*.joblib
+
+notebooks/
+tests/
