@@ -106,7 +106,7 @@ def main(train_path, validation_path, test_path):
     validation_path = Path(validation_path)
     test_path = Path(test_path)
 
-    models_directory = Path("models")
+    models_directory = Path("models/spatial")
     output_directory = Path("data/processed")
 
     models_directory.mkdir(parents=True, exist_ok=True)
@@ -226,7 +226,7 @@ def main(train_path, validation_path, test_path):
     results_data = pd.DataFrame(all_results)
 
     #Save metrics to csv
-    metrics_output = output_directory / "baseline_model_metrics.csv"
+    metrics_output = output_directory / "spatial_model_metrics.csv"
     results_data.to_csv(metrics_output, index=False)
 
     #Show important metrics on console log

@@ -18,11 +18,11 @@ from sklearn.metrics import (
 
 def main():
     test_data = pd.read_parquet(
-        "data/processed/test.parquet"
+        "data/processed/spatial/test.parquet"
     )
 
     threshold_data = pd.read_csv(
-        "data/processed/validation_threshold_results.csv"
+        "data/processed/spatial_validation_threshold_results.csv"
     )
 
     best_rows = (
@@ -40,9 +40,9 @@ def main():
     )
 
     model_paths = {
-        "random_forest": Path("models/random_forest.joblib"),
-        "lightgbm": Path("models/lightgbm.joblib"),
-        "xgboost": Path("models/xgboost.joblib"),
+        "random_forest": Path("models/spatial/random_forest.joblib"),
+        "lightgbm": Path("models/spatial/lightgbm.joblib"),
+        "xgboost": Path("models/spatial/xgboost.joblib"),
     }
 
     results = []
@@ -123,7 +123,7 @@ def main():
     results_data = pd.DataFrame(results)
 
     output_path = Path(
-        "data/processed/tuned_test_metrics.csv"
+        "data/processed/spatial_tuned_test_metrics.csv"
     )
 
     results_data.to_csv(
