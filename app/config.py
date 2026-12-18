@@ -20,7 +20,7 @@ DATABASE_PATH = Path(database_path)
 MODEL_DIRECTORY = Path(
     os.getenv(
         "MODEL_DIRECTORY",
-        "models/long_range_spatial",
+        "models/deployment",
     )
 )
 
